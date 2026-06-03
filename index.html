@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Geobdg | Eólicas do Seridó</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css">
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
+    
+    <script src="dados.js"></script>
+    
+    <style>
+      #mapa-ibge { background: transparent !important; cursor: pointer; pointer-events: none; }
+      .leaflet-interactive { pointer-events: auto; }
+      .leaflet-control-container { display: none; }
+      @keyframes girarHelice { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+      .helice { transform-origin: 25px 25px; animation: girarHelice 4s linear infinite; }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#inicio">Geobdg</a>
+      <nav class="menu">
+        <a href="#banco">Banco de dados</a>
+        <a href="#quem-somos">Quem Somos</a>
+        <a href="#contato">Contato</a>
+      </nav>
+    </header>
+
+    <main id="inicio">
+      <section class="hero" style="position: relative; padding-bottom: 20px;">
+        <div class="hero-copy">
+          <p class="eyebrow">Atlas geográfico experimental</p>
+          <h1 id="titulo-principal">Eólicas do Seridó em dados vivos</h1>
+          <p>Um provedor geográfico para consultar municípios, torres, usinas, acessos e camadas territoriais da energia dos ventos no RN.</p>
+          <div class="hero-actions">
+            <a href="mapa.html">Abrir Mapa Interativo</a>
+            <a href="#quem-somos">Ver conceito</a>
+          </div>
+        </div>
+
+        <div class="rn-stage" style="display: flex; flex-direction: column; align-items: center; margin-bottom: 40px;">
+          <div id="mapa-ibge" style="height: 560px; width: 100%; z-index: 1;" title="Clique em um município para abrir o WebGIS"></div>
+          <div style="margin-top: -15px; font-weight: 800; color: #64748b; font-size: 0.9rem; letter-spacing: 0.05em; text-transform: uppercase; z-index: 2;">
+            👆 Clique no mapa para abrir o WebGIS interativo
+          </div>
+        </div>
+
+        <aside class="stats" style="position: relative; z-index: 20; display: flex; justify-content: center; gap: 20px; margin-bottom: 30px;">
+          <div style="background: #ffffff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); text-align: center; min-width: 160px;">
+            <span style="color: #64748b;">Seridó</span>
+            <strong style="display: block; font-size: 2.5rem; color: #0f172a;">289</strong>
+            <small style="color: #64748b;">torres simuladas</small>
+          </div>
+          <div style="background: #ffffff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); text-align: center; min-width: 160px;">
+            <span style="color: #64748b;">Municípios</span>
+            <strong id="contador-municipios" style="display: block; font-size: 2.5rem; color: #0f172a;">-- / 167</strong>
+            <small style="color: #64748b;">com torres mapeadas</small>
+          </div>
+          <div style="background: #ffffff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); text-align: center; min-width: 160px;">
+            <span style="color: #64748b;">Cobertura</span>
+            <strong style="display: block; font-size: 2.5rem; color: #0f172a;">RN</strong>
+            <small style="color: #64748b;">Foco espacial do projeto</small>
+          </div>
+        </aside>
+
+        <div style="position: absolute; bottom: 80px; right: 10%; z-index: 10; transform: scale(1.8); transform-origin: bottom right; pointer-events: none;">
+          <svg width="50" height="80" viewBox="0 0 50 80">
+            <path d="M 23 25 L 20 80 L 30 80 L 27 25 Z" fill="#94a3b8" />
+            <g class="helice">
+              <path d="M 25 25 L 23 5 L 27 5 Z" fill="#334155" />
+              <path d="M 25 25 L 42 35 L 38 38 Z" fill="#334155" />
+              <path d="M 25 25 L 8 35 L 12 38 Z" fill="#334155" />
+              <circle cx="25" cy="25" r="3" fill="#0ea5e9" />
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <section id="banco" class="data-section">
+        <div><p class="eyebrow">Banco de dados</p><h2>Camadas prontas para explorar o território</h2></div>
+        <div class="data-grid">
+          <article><span>01</span><h3>Usinas e aerogeradores</h3><p>Localização, potência estimada, município e situação operacional.</p></article>
+          <article><span>02</span><h3>Municípios do Seridó</h3><p>Consulta espacial por área, nome, microrregião e relação com parques eólicos.</p></article>
+          <article><span>03</span><h3>Infraestrutura</h3><p>Linhas de transmissão, vias de acesso e pontos de apoio para análise técnica.</p></article>
+        </div>
+      </section>
+      <section id="quem-somos" class="about-section">
+        <p class="eyebrow">Quem somos</p><h2>Geobdg conecta energia, mapa e decisão pública.</h2>
+        <p>Este protótipo demonstra uma plataforma geográfica para organizar informações de parques eólicos do Seridó em uma experiência simples, visual e acessível.</p>
+      </section>
+      <section id="contato" class="contact-section">
+        <p class="eyebrow">Contato</p><h2>Dados para pesquisa, gestão e transparência.</h2>
+        <a href="mailto:contato@geobdg.local">contato@geobdg.local</a>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+    
+    <script>
+      var mapIbge = L.map('mapa-ibge', { zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, attributionControl: false }).setView([-6.0, -36.6], 7.8);
+      var coresTema = ['#0ea5e9', '#f97316', '#8b5cf6', '#10b981', '#eab308', '#3b82f6'];
+      var contadorUI = document.getElementById('contador-municipios');
+      
+      // Carrega a variável diretamente do arquivo dados.js
+      var pontosTurf = typeof dadosEolicas !== 'undefined' ? dadosEolicas.features : [];
+      var municipiosAtivosCount = 0;
+
+      fetch('https://raw.githubusercontent.com/tbrugz/geodata-br/master/geojson/geojs-24-mun.json')
+        .then(r => r.json())
+        .then(malhaRN => {
+            var geojsonLayer = L.geoJSON(malhaRN, {
+                style: function (feature) {
+                    var temTorre = false;
+                    if (pontosTurf.length > 0 && feature.geometry) {
+                        for (var i = 0; i < pontosTurf.length; i++) {
+                            try { if (turf.booleanPointInPolygon(pontosTurf[i], feature)) { temTorre = true; break; } } catch(err) {}
+                        }
+                    }
+                    if (temTorre) {
+                        municipiosAtivosCount++;
+                        var idMunicipio = parseInt(feature.properties.id || 0);
+                        return { fillColor: coresTema[idMunicipio % coresTema.length], weight: 1.5, opacity: 1, color: '#ffffff', fillOpacity: 0.9 };
+                    } else {
+                        return { fillColor: '#94a3b8', weight: 1.5, opacity: 1, color: '#ffffff', fillOpacity: 0.7 };
+                    }
+                },
+                onEachFeature: function (feature, layer) {
+                    layer.on({
+                        mouseover: function (e) { e.target.setStyle({ weight: 3, color: '#334155', fillOpacity: 1 }); e.target.bringToFront(); },
+                        mouseout: function (e) { geojsonLayer.resetStyle(e.target); },
+                        click: function () { window.location.href = "mapa.html"; }
+                    });
+                }
+            }).addTo(mapIbge);
+            contadorUI.innerHTML = `<span style="color: #0ea5e9;">${municipiosAtivosCount}</span> / 167`;
+        });
+    </script>
+  </body>
+</html>
